@@ -13,7 +13,7 @@ With no colors selected, manual fireworks use a default palette and celebration 
 
 ## Requirements
 
-- Node.js 20.19+ or 22.12+
+- Node.js 22.13+ or 24+
 - npm
 
 ## Getting started
