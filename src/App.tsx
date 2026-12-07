@@ -37,7 +37,8 @@ const App: React.FC = () => {
     const timeLoop = new TimeLoop((deltaTime: number) => {
       const bounds = renderer.getBounds();
       particleSystem.update(deltaTime, bounds);
-      
+      celebrationController.update(deltaTime, bounds);
+
       renderer.beginFrame();
       particleSystem.draw(renderer);
       renderer.endFrame();
@@ -46,11 +47,7 @@ const App: React.FC = () => {
     timeLoop.start();
 
     // Handle window resize
-    const handleResize = () => {
-      renderer.handleResize();
-      const bounds = renderer.getBounds();
-      celebrationController.updateCanvasSize(bounds.width, bounds.height);
-    };
+    const handleResize = () => renderer.handleResize();
 
     window.addEventListener('resize', handleResize);
     handleResize(); // Initial size

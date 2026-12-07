@@ -1,5 +1,5 @@
 import { ParticleSystem } from './ParticleSystem';
-import { FireworkConfig, AppState } from './ParticleTypes';
+import { FireworkConfig, AppState, Bounds } from './ParticleTypes';
 import { ParticleFactory } from './ParticleFactory';
 import { CELEBRATION_CONSTANTS, EXTENDED_COLORS, FIREWORK_CONSTANTS } from './constants';
 import { MathUtils, ColorUtils } from './utils';
@@ -7,9 +7,7 @@ import { MathUtils, ColorUtils } from './utils';
 export class CelebrationController {
   private particleSystem: ParticleSystem;
   private appState: AppState;
-  private intervalId: number | null = null;
-  private canvasWidth = 800;
-  private canvasHeight = 600;
+  private secondsUntilNextSpawn = 0;
 
   constructor(particleSystem: ParticleSystem, appState: AppState) {
     this.particleSystem = particleSystem;
@@ -18,61 +16,48 @@ export class CelebrationController {
 
   updateState(appState: AppState): void {
     this.appState = appState;
+  }
 
-    // Both are no-ops when already in the requested state
-    if (appState.celebrationEnabled) {
-      this.startCelebration();
-    } else {
-      this.stopCelebration();
+  /**
+   * Called every frame. Spawning runs on the frame clock, so it pauses whenever
+   * rendering pauses (hidden window) and needs no timers to clean up.
+   */
+  update(deltaTime: number, bounds: Bounds): void {
+    if (!this.appState.celebrationEnabled) {
+      // The first firework spawns on the frame celebration is enabled
+      this.secondsUntilNextSpawn = 0;
+      return;
     }
+
+    this.secondsUntilNextSpawn -= deltaTime;
+    if (this.secondsUntilNextSpawn > 0) return;
+
+    this.spawnFirework(bounds);
+    this.secondsUntilNextSpawn = MathUtils.randomFloat(
+      CELEBRATION_CONSTANTS.SPAWN_INTERVAL_MIN,
+      CELEBRATION_CONSTANTS.SPAWN_INTERVAL_MAX
+    );
   }
 
-  updateCanvasSize(width: number, height: number): void {
-    this.canvasWidth = width;
-    this.canvasHeight = height;
-  }
+  private spawnFirework(bounds: Bounds): void {
+    // Random position
+    const x = Math.random() * bounds.width;
+    const y = Math.random() * bounds.height;
 
-  private startCelebration(): void {
-    if (this.intervalId !== null) return;
-
-    const spawnFirework = () => {
-      // Random position
-      const x = Math.random() * this.canvasWidth;
-      const y = Math.random() * this.canvasHeight;
-
-      // Random configuration for celebration fireworks
-      const config: FireworkConfig = {
-        durationSeconds: MathUtils.randomFloat(
-          CELEBRATION_CONSTANTS.DURATION_MIN, 
-          CELEBRATION_CONSTANTS.DURATION_MAX
-        ),
-        colorOptions: this.getRandomColors(),
-        particleCount: MathUtils.randomInt(
-          FIREWORK_CONSTANTS.PARTICLE_COUNT_MIN,
-          FIREWORK_CONSTANTS.PARTICLE_COUNT_MAX
-        ),
-      };
-
-      const firework = ParticleFactory.createFirework(x, y, config);
-      this.particleSystem.addFirework(firework);
-
-      // Schedule next firework with random interval
-      const nextInterval = MathUtils.randomFloat(
-        CELEBRATION_CONSTANTS.SPAWN_INTERVAL_MIN,
-        CELEBRATION_CONSTANTS.SPAWN_INTERVAL_MAX
-      );
-      this.intervalId = window.setTimeout(spawnFirework, nextInterval);
+    // Random configuration for celebration fireworks
+    const config: FireworkConfig = {
+      durationSeconds: MathUtils.randomFloat(
+        CELEBRATION_CONSTANTS.DURATION_MIN, 
+        CELEBRATION_CONSTANTS.DURATION_MAX
+      ),
+      colorOptions: this.getRandomColors(),
+      particleCount: MathUtils.randomInt(
+        FIREWORK_CONSTANTS.PARTICLE_COUNT_MIN,
+        FIREWORK_CONSTANTS.PARTICLE_COUNT_MAX
+      ),
     };
 
-    // Start the first firework
-    spawnFirework();
-  }
-
-  private stopCelebration(): void {
-    if (this.intervalId !== null) {
-      clearTimeout(this.intervalId);
-      this.intervalId = null;
-    }
+    this.particleSystem.addFirework(ParticleFactory.createFirework(x, y, config));
   }
 
   /**

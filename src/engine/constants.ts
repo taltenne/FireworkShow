@@ -25,8 +25,8 @@ export const FIREWORK_CONSTANTS = {
 
 // Celebration mode constants
 export const CELEBRATION_CONSTANTS = {
-  SPAWN_INTERVAL_MIN: 200, // ms
-  SPAWN_INTERVAL_MAX: 500, // ms
+  SPAWN_INTERVAL_MIN: 0.2, // seconds
+  SPAWN_INTERVAL_MAX: 0.5, // seconds
   DURATION_MIN: 1, // seconds
   DURATION_MAX: 5, // seconds
   RANDOM_COLORS_MIN: 1,
