@@ -1,9 +1,32 @@
 import { Particle, Bounds } from './ParticleTypes';
 import { PHYSICS_CONSTANTS } from './constants';
 
+/**
+ * Per-frame physics inputs. The multipliers are scaled to the frame's duration
+ * so motion and fading look the same at any refresh rate.
+ */
+export interface PhysicsStep {
+  deltaTime: number;
+  bounds: Bounds;
+  damping: number;
+  boundaryFade: number;
+}
+
 export class PhysicsEngine {
 
-  static updateParticle(particle: Particle, deltaTime: number, bounds: Bounds): boolean {
+  static createStep(deltaTime: number, bounds: Bounds): PhysicsStep {
+    const referenceFrames = deltaTime * PHYSICS_CONSTANTS.REFERENCE_FPS;
+    return {
+      deltaTime,
+      bounds,
+      damping: Math.pow(PHYSICS_CONSTANTS.DAMPING, referenceFrames),
+      boundaryFade: Math.pow(PHYSICS_CONSTANTS.BOUNDARY_FADE_MULTIPLIER, referenceFrames),
+    };
+  }
+
+  static updateParticle(particle: Particle, step: PhysicsStep): boolean {
+    const { deltaTime, bounds } = step;
+
     // Age the particle
     particle.ageSeconds += deltaTime;
     
@@ -16,8 +39,8 @@ export class PhysicsEngine {
     particle.velocityY += PHYSICS_CONSTANTS.GRAVITY * deltaTime;
 
     // Apply damping
-    particle.velocityX *= PHYSICS_CONSTANTS.DAMPING;
-    particle.velocityY *= PHYSICS_CONSTANTS.DAMPING;
+    particle.velocityX *= step.damping;
+    particle.velocityY *= step.damping;
 
     // Update position
     particle.positionX += particle.velocityX * deltaTime;
@@ -27,7 +50,7 @@ export class PhysicsEngine {
     this.handleBoundaryCollision(particle, bounds);
 
     // Update alpha based on age and boundary contact
-    this.updateAlpha(particle);
+    this.updateAlpha(particle, step.boundaryFade);
 
     // Remove particle if alpha is too low
     return particle.alpha >= PHYSICS_CONSTANTS.MIN_ALPHA;
@@ -61,11 +84,11 @@ export class PhysicsEngine {
     }
   }
 
-  private static updateAlpha(particle: Particle): void {
+  private static updateAlpha(particle: Particle, boundaryFade: number): void {
     // Natural fade based on age, accelerated once the particle has touched a boundary
     const ageAlpha = 1 - (particle.ageSeconds / particle.maxAgeSeconds);
     particle.alpha = particle.hasTouchedBoundary
-      ? Math.min(ageAlpha, particle.alpha * PHYSICS_CONSTANTS.BOUNDARY_FADE_MULTIPLIER)
+      ? Math.min(ageAlpha, particle.alpha * boundaryFade)
       : ageAlpha;
   }
 }

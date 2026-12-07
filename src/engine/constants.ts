@@ -1,8 +1,9 @@
 // Physics constants
 export const PHYSICS_CONSTANTS = {
   GRAVITY: 900, // px/s^2
-  DAMPING: 0.995, // per frame
-  BOUNDARY_FADE_MULTIPLIER: 0.94, // per frame after boundary contact
+  DAMPING: 0.995, // velocity multiplier per reference frame
+  BOUNDARY_FADE_MULTIPLIER: 0.94, // alpha multiplier per reference frame after boundary contact
+  REFERENCE_FPS: 60, // frame rate the per-frame multipliers above are tuned for
   BOUNDARY_ALPHA_CAP: 0.7, // alpha ceiling applied on first boundary contact
   MIN_ALPHA: 0.02,
 } as const;

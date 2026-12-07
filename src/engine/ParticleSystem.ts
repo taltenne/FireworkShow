@@ -10,13 +10,15 @@ export class ParticleSystem {
   }
 
   update(deltaTime: number, bounds: Bounds): void {
+    const step = PhysicsEngine.createStep(deltaTime, bounds);
+
     // Compact in place so no new arrays are allocated per frame
     let liveFireworks = 0;
     for (const firework of this.fireworks) {
       const particles = firework.particles;
       let liveParticles = 0;
       for (const particle of particles) {
-        if (PhysicsEngine.updateParticle(particle, deltaTime, bounds)) {
+        if (PhysicsEngine.updateParticle(particle, step)) {
           particles[liveParticles++] = particle;
         }
       }
