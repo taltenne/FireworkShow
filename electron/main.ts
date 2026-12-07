@@ -1,33 +1,24 @@
 import { app, BrowserWindow } from 'electron';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import path from 'node:path';
 
 function createWindow(): void {
-  // Create the browser window
   const mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
     minWidth: 800,
     minHeight: 600,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false
-    }
   });
 
-  // Load the app
-  if (process.env.NODE_ENV === 'development') {
-    mainWindow.loadURL('http://localhost:5173');
+  // electron-vite sets ELECTRON_RENDERER_URL when running the dev server
+  const devServerUrl = process.env.ELECTRON_RENDERER_URL;
+  if (!app.isPackaged && devServerUrl) {
+    mainWindow.loadURL(devServerUrl);
     mainWindow.webContents.openDevTools();
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    mainWindow.loadFile(path.join(import.meta.dirname, '../renderer/index.html'));
   }
 }
 
-// This method will be called when Electron has finished initialization
 app.whenReady().then(() => {
   createWindow();
 
@@ -37,8 +28,7 @@ app.whenReady().then(() => {
   });
 });
 
-// Quit when all windows are closed
+// Quit when all windows are closed, except on macOS
 app.on('window-all-closed', () => {
-  // On macOS applications and their menu bar stay active until explicitly quit
   if (process.platform !== 'darwin') app.quit();
 });

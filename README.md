@@ -39,8 +39,8 @@ A stunning desktop firework simulation application built with Electron, React, a
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v16 or higher)
-- npm or yarn package manager
+- [Node.js](https://nodejs.org/) 20.19+ or 22.12+
+- npm
 
 ### Installation
 
@@ -60,19 +60,15 @@ A stunning desktop firework simulation application built with Electron, React, a
 3. **Development Mode**
 
    ```bash
-   # Start the renderer (React app)
-   npm run dev:renderer
-   
-   # In a separate terminal, build and start Electron
-   npm run build:main
-   npm start
+   # Starts the Vite dev server and launches Electron with hot reload
+   npm run dev
    ```
 
 4. **Production Build**
 
    ```bash
-   npm run build
-   npm run dist
+   npm run build   # Type-check and build into out/
+   npm run dist    # Package installers into release/
    ```
 
 ## 🎮 Usage
@@ -136,21 +132,19 @@ src/
 ### Available Scripts
 
 ```bash
-npm run dev:renderer     # Start development server
-npm run dev:main        # Build Electron main process
-npm run build:renderer  # Build React app for production
-npm run build:main      # Build Electron main process
-npm run build          # Build entire application
-npm run start          # Start Electron app
-npm run pack           # Package app for distribution
-npm run dist           # Create distributable packages
+npm run dev        # Start Electron with the Vite dev server and hot reload
+npm run typecheck  # Type-check main process and renderer
+npm run build      # Type-check and build main process and renderer into out/
+npm run preview    # Run the production build in Electron
+npm run pack       # Build and package an unpacked app into release/
+npm run dist       # Build and create distributable installers in release/
 ```
 
 ### Technology Stack
 
 - **Frontend**: React 19, TypeScript 5.9
-- **Desktop**: Electron 37
-- **Build Tool**: Vite 7
+- **Desktop**: Electron 45
+- **Build Tool**: electron-vite 6 (Vite 8)
 - **Rendering**: HTML5 Canvas 2D API
 - **Physics**: Custom particle physics engine
 

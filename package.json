@@ -2,18 +2,18 @@
   "name": "fireworkshow",
   "version": "1.0.0",
   "description": "A desktop firework application built with Electron, React, and TypeScript",
-  "main": "electron/main.js",
+  "main": "./out/main/index.js",
   "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
-    "dev:renderer": "vite",
-    "dev:main": "ts-node --esm --transpile-only electron/main.ts",
-    "build:renderer": "vite build",
-    "build:main": "tsc -p electron/tsconfig.json",
-    "build": "npm run build:renderer && npm run build:main",
-    "start": "electron .",
-    "pack": "electron-builder --dir",
-    "dist": "electron-builder",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "electron-vite dev",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "build": "npm run typecheck && electron-vite build",
+    "preview": "electron-vite preview",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder"
   },
   "repository": {
     "type": "git",
@@ -33,17 +33,28 @@
   },
   "homepage": "https://github.com/taltenne/FireworkShow#readme",
   "dependencies": {
-    "@types/react": "^19.1.9",
-    "@types/react-dom": "^19.1.7",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^5.0.0",
-    "electron": "^37.2.6",
-    "electron-builder": "^26.0.12",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.9.2",
-    "vite": "^7.1.1"
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.1"
+  },
+  "build": {
+    "appId": "com.fireworkshow.app",
+    "productName": "Firework Show",
+    "files": [
+      "out/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    }
   }
 }
