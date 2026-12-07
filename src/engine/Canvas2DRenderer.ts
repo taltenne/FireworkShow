@@ -8,6 +8,10 @@ export class Canvas2DRenderer implements IRenderer {
   private ctx: CanvasRenderingContext2D;
   // One pre-rendered glow per color object; particles share palette color objects
   private glowSprites = new WeakMap<Rgb, HTMLCanvasElement>();
+  private resizeObserver: ResizeObserver;
+  private bounds: Bounds = { width: 0, height: 0 };
+  // Backing-store size waiting to be applied at the start of the next frame
+  private pendingBackingSize: Bounds | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -16,7 +20,15 @@ export class Canvas2DRenderer implements IRenderer {
       throw new Error('Failed to get 2D rendering context');
     }
     this.ctx = context;
-    this.handleResize();
+
+    // Fires on any layout change (window resize, bottom bar growing) and on DPR
+    // changes, reporting exact device pixels
+    this.resizeObserver = new ResizeObserver(([entry]) => this.handleResize(entry));
+    this.resizeObserver.observe(canvas, { box: 'device-pixel-content-box' });
+  }
+
+  dispose(): void {
+    this.resizeObserver.disconnect();
   }
 
   private getGlowSprite(color: Rgb): HTMLCanvasElement {
@@ -48,23 +60,32 @@ export class Canvas2DRenderer implements IRenderer {
     return sprite;
   }
 
-  handleResize(): void {
-    const dpr = window.devicePixelRatio || 1;
-    const rect = this.canvas.getBoundingClientRect();
-    
-    this.canvas.width = rect.width * dpr;
-    this.canvas.height = rect.height * dpr;
-    this.canvas.style.width = rect.width + 'px';
-    this.canvas.style.height = rect.height + 'px';
-    
-    this.ctx.scale(dpr, dpr);
+  private handleResize(entry: ResizeObserverEntry): void {
+    // Physics bounds update immediately, in CSS pixels
+    this.bounds = { width: entry.contentRect.width, height: entry.contentRect.height };
+
+    // Resizing the backing store clears it, and observers run after the frame was
+    // drawn, so defer it to the next beginFrame instead of blanking this frame
+    const [deviceSize] = entry.devicePixelContentBoxSize;
+    this.pendingBackingSize = { width: deviceSize.inlineSize, height: deviceSize.blockSize };
   }
 
   beginFrame(): void {
+    if (this.pendingBackingSize) {
+      const { width, height } = this.pendingBackingSize;
+      this.pendingBackingSize = null;
+      this.canvas.width = width;
+      this.canvas.height = height;
+      // Draw in CSS pixels
+      if (this.bounds.width > 0 && this.bounds.height > 0) {
+        this.ctx.setTransform(width / this.bounds.width, 0, 0, height / this.bounds.height, 0, 0);
+      }
+    }
+
     // Create trail effect by overlaying a semi-transparent black rectangle
     this.ctx.globalCompositeOperation = 'source-over';
     this.ctx.fillStyle = `rgba(0, 0, 0, ${RENDERER_CONSTANTS.TRAIL_ALPHA})`;
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.fillRect(0, 0, this.bounds.width, this.bounds.height);
 
     // Set additive blending for particles
     this.ctx.globalCompositeOperation = 'lighter';
@@ -89,11 +110,7 @@ export class Canvas2DRenderer implements IRenderer {
   }
 
   getBounds(): Bounds {
-    const rect = this.canvas.getBoundingClientRect();
-    return {
-      width: rect.width,
-      height: rect.height,
-    };
+    return this.bounds;
   }
 
 }

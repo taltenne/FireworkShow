@@ -46,15 +46,9 @@ const App: React.FC = () => {
 
     timeLoop.start();
 
-    // Handle window resize
-    const handleResize = () => renderer.handleResize();
-
-    window.addEventListener('resize', handleResize);
-    handleResize(); // Initial size
-
     return () => {
       timeLoop.stop();
-      window.removeEventListener('resize', handleResize);
+      renderer.dispose();
     };
   }, []);
 
