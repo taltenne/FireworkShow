@@ -12,7 +12,7 @@ export class TimeLoop {
 
   start(): void {
     if (this.isRunning) return;
-    
+
     this.isRunning = true;
     this.lastTime = performance.now();
     this.loop();
@@ -30,7 +30,10 @@ export class TimeLoop {
     if (!this.isRunning) return;
 
     const currentTime = performance.now();
-    const deltaTime = Math.min((currentTime - this.lastTime) / 1000, RENDERER_CONSTANTS.MAX_DELTA_TIME);
+    const deltaTime = Math.min(
+      (currentTime - this.lastTime) / 1000,
+      RENDERER_CONSTANTS.MAX_DELTA_TIME,
+    );
     this.lastTime = currentTime;
 
     this.callback(deltaTime);

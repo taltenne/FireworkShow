@@ -26,7 +26,7 @@ const BottomBar: React.FC<BottomBarProps> = ({
       g: parseInt(hex.slice(3, 5), 16),
       b: parseInt(hex.slice(5, 7), 16),
     };
-    const exists = selectedColors.some(c => ColorUtils.colorsEqual(c, newColor));
+    const exists = selectedColors.some((c) => ColorUtils.colorsEqual(c, newColor));
     if (!exists && selectedColors.length < MAX_SELECTED_COLORS) {
       onColorsChange([...selectedColors, newColor]);
     }

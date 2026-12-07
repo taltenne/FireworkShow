@@ -31,7 +31,7 @@ const App: React.FC = () => {
     // Later state changes reach the controllers through the effect below
     const fireworkController = new FireworkController(particleSystem, INITIAL_APP_STATE);
     const celebrationController = new CelebrationController(particleSystem, INITIAL_APP_STATE);
-    
+
     // Store references
     fireworkControllerRef.current = fireworkController;
     celebrationControllerRef.current = celebrationController;
@@ -74,24 +74,20 @@ const App: React.FC = () => {
   };
 
   const updateDuration = (duration: number) => {
-    setAppState(prev => ({ ...prev, duration }));
+    setAppState((prev) => ({ ...prev, duration }));
   };
 
   const updateColors = (colors: Rgb[]) => {
-    setAppState(prev => ({ ...prev, selectedColors: colors }));
+    setAppState((prev) => ({ ...prev, selectedColors: colors }));
   };
 
   const toggleCelebration = () => {
-    setAppState(prev => ({ ...prev, celebrationEnabled: !prev.celebrationEnabled }));
+    setAppState((prev) => ({ ...prev, celebrationEnabled: !prev.celebrationEnabled }));
   };
 
   return (
     <div className="app">
-      <canvas
-        ref={canvasRef}
-        className="firework-canvas"
-        onClick={handleCanvasClick}
-      />
+      <canvas ref={canvasRef} className="firework-canvas" onClick={handleCanvasClick} />
       <BottomBar
         duration={appState.duration}
         selectedColors={appState.selectedColors}

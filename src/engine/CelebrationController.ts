@@ -35,7 +35,7 @@ export class CelebrationController {
     this.spawnFirework(bounds);
     this.secondsUntilNextSpawn = MathUtils.randomFloat(
       CELEBRATION_CONSTANTS.SPAWN_INTERVAL_MIN,
-      CELEBRATION_CONSTANTS.SPAWN_INTERVAL_MAX
+      CELEBRATION_CONSTANTS.SPAWN_INTERVAL_MAX,
     );
   }
 
@@ -47,13 +47,13 @@ export class CelebrationController {
     // Random configuration for celebration fireworks
     const config: FireworkConfig = {
       durationSeconds: MathUtils.randomFloat(
-        CELEBRATION_CONSTANTS.DURATION_MIN, 
-        CELEBRATION_CONSTANTS.DURATION_MAX
+        CELEBRATION_CONSTANTS.DURATION_MIN,
+        CELEBRATION_CONSTANTS.DURATION_MAX,
       ),
       colorOptions: this.getRandomColors(),
       particleCount: MathUtils.randomInt(
         FIREWORK_CONSTANTS.PARTICLE_COUNT_MIN,
-        FIREWORK_CONSTANTS.PARTICLE_COUNT_MAX
+        FIREWORK_CONSTANTS.PARTICLE_COUNT_MAX,
       ),
     };
 
@@ -72,10 +72,10 @@ export class CelebrationController {
 
     // Otherwise, select random colors from the extended palette
     const numColors = MathUtils.randomInt(
-      CELEBRATION_CONSTANTS.RANDOM_COLORS_MIN, 
-      CELEBRATION_CONSTANTS.RANDOM_COLORS_MAX
+      CELEBRATION_CONSTANTS.RANDOM_COLORS_MIN,
+      CELEBRATION_CONSTANTS.RANDOM_COLORS_MAX,
     );
-    
+
     return ColorUtils.selectRandomColors(EXTENDED_COLORS, numColors);
   }
 }

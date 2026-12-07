@@ -98,8 +98,10 @@ export class Canvas2DRenderer implements IRenderer {
     this.ctx.globalAlpha = alpha;
     this.ctx.drawImage(
       this.getGlowSprite(baseColor),
-      positionX - glowRadius, positionY - glowRadius,
-      glowRadius * 2, glowRadius * 2
+      positionX - glowRadius,
+      positionY - glowRadius,
+      glowRadius * 2,
+      glowRadius * 2,
     );
   }
 
@@ -112,5 +114,4 @@ export class Canvas2DRenderer implements IRenderer {
   getBounds(): Bounds {
     return this.bounds;
   }
-
 }

@@ -83,14 +83,14 @@ A stunning desktop firework simulation application built with Electron, React, a
 
 ### Controls Reference
 
-| Control | Function |
-|---------|----------|
-| **Mouse Click** | Launch firework at cursor position |
-| **Color Picker** | Add new colors to the palette |
-| **Color Chips** | Click to remove colors |
-| **Duration Slider** | Adjust particle lifespan (1-5 seconds) |
-| **Clear All** | Remove all custom colors |
-| **Celebration Button** | Toggle automatic firework mode |
+| Control                | Function                               |
+| ---------------------- | -------------------------------------- |
+| **Mouse Click**        | Launch firework at cursor position     |
+| **Color Picker**       | Add new colors to the palette          |
+| **Color Chips**        | Click to remove colors                 |
+| **Duration Slider**    | Adjust particle lifespan (1-5 seconds) |
+| **Clear All**          | Remove all custom colors               |
+| **Celebration Button** | Toggle automatic firework mode         |
 
 ## 🏗 Architecture
 

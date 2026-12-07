@@ -22,8 +22,8 @@ export class FireworkController {
       durationSeconds: this.appState.duration,
       colorOptions: this.getEffectiveColors(),
       particleCount: MathUtils.randomInt(
-        FIREWORK_CONSTANTS.PARTICLE_COUNT_MIN, 
-        FIREWORK_CONSTANTS.PARTICLE_COUNT_MAX
+        FIREWORK_CONSTANTS.PARTICLE_COUNT_MIN,
+        FIREWORK_CONSTANTS.PARTICLE_COUNT_MAX,
       ),
     };
 
@@ -35,8 +35,6 @@ export class FireworkController {
    * Gets the effective colors to use, falling back to defaults if none selected
    */
   private getEffectiveColors() {
-    return this.appState.selectedColors.length > 0 
-      ? this.appState.selectedColors 
-      : DEFAULT_COLORS;
+    return this.appState.selectedColors.length > 0 ? this.appState.selectedColors : DEFAULT_COLORS;
   }
 }

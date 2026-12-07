@@ -13,7 +13,6 @@ export interface PhysicsStep {
 }
 
 export class PhysicsEngine {
-
   static createStep(deltaTime: number, bounds: Bounds): PhysicsStep {
     const referenceFrames = deltaTime * PHYSICS_CONSTANTS.REFERENCE_FPS;
     return {
@@ -29,7 +28,7 @@ export class PhysicsEngine {
 
     // Age the particle
     particle.ageSeconds += deltaTime;
-    
+
     // Check if particle has exceeded its lifespan
     if (particle.ageSeconds >= particle.maxAgeSeconds) {
       return false; // Remove particle
@@ -86,7 +85,7 @@ export class PhysicsEngine {
 
   private static updateAlpha(particle: Particle, boundaryFade: number): void {
     // Natural fade based on age, accelerated once the particle has touched a boundary
-    const ageAlpha = 1 - (particle.ageSeconds / particle.maxAgeSeconds);
+    const ageAlpha = 1 - particle.ageSeconds / particle.maxAgeSeconds;
     particle.alpha = particle.hasTouchedBoundary
       ? Math.min(ageAlpha, particle.alpha * boundaryFade)
       : ageAlpha;
