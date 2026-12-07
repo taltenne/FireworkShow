@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useEffectEvent, useRef } from 'react';
 import { Rgb } from '@/engine/ParticleTypes';
 import { MAX_SELECTED_COLORS } from '@/engine/constants';
 import { ColorUtils } from '@/engine/utils';
@@ -32,6 +32,18 @@ const BottomBar: React.FC<BottomBarProps> = ({
     }
   };
 
+  // React's onChange fires on every `input` event, i.e. continuously while dragging
+  // inside the picker. The native `change` event fires once, when a color is chosen.
+  const colorInputRef = useRef<HTMLInputElement>(null);
+  const onColorChosen = useEffectEvent((hex: string) => addColor(hex));
+  useEffect(() => {
+    const input = colorInputRef.current;
+    if (!input) return;
+    const handleChange = () => onColorChosen(input.value);
+    input.addEventListener('change', handleChange);
+    return () => input.removeEventListener('change', handleChange);
+  }, []);
+
   return (
     <div className="bottom-bar">
       <div className="duration-slider">
@@ -49,7 +61,7 @@ const BottomBar: React.FC<BottomBarProps> = ({
       <div className="color-picker">
         <div className="color-count">Colors: {selectedColors.length}</div>
         <div className="color-input-group">
-          <input type="color" onChange={(e) => addColor(e.target.value)} />
+          <input type="color" ref={colorInputRef} />
           <button onClick={() => onColorsChange([])}>Clear All</button>
         </div>
         <div className="color-chips">
