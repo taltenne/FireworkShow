@@ -8,13 +8,15 @@ import { TimeLoop } from './engine/TimeLoop';
 import { AppState, Rgb } from './engine/ParticleTypes';
 import { DEFAULT_COLORS, FIREWORK_CONSTANTS } from './engine/constants';
 
+const INITIAL_APP_STATE: AppState = {
+  duration: FIREWORK_CONSTANTS.DEFAULT_DURATION,
+  selectedColors: [...DEFAULT_COLORS],
+  celebrationEnabled: false,
+};
+
 const App: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [appState, setAppState] = useState<AppState>({
-    duration: FIREWORK_CONSTANTS.DEFAULT_DURATION,
-    selectedColors: [...DEFAULT_COLORS],
-    celebrationEnabled: false,
-  });
+  const [appState, setAppState] = useState<AppState>(INITIAL_APP_STATE);
 
   const fireworkControllerRef = useRef<FireworkController | null>(null);
   const celebrationControllerRef = useRef<CelebrationController | null>(null);
@@ -26,8 +28,9 @@ const App: React.FC = () => {
     // Initialize the engine components
     const renderer = new Canvas2DRenderer(canvas);
     const particleSystem = new ParticleSystem();
-    const fireworkController = new FireworkController(particleSystem, appState);
-    const celebrationController = new CelebrationController(particleSystem, appState);
+    // Later state changes reach the controllers through the effect below
+    const fireworkController = new FireworkController(particleSystem, INITIAL_APP_STATE);
+    const celebrationController = new CelebrationController(particleSystem, INITIAL_APP_STATE);
     
     // Store references
     fireworkControllerRef.current = fireworkController;
