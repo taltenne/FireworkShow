@@ -1,6 +1,6 @@
 import { Particle, Firework, FireworkConfig } from './ParticleTypes';
 import { FIREWORK_CONSTANTS } from './constants';
-import { MathUtils, ColorUtils } from './utils';
+import { MathUtils } from './utils';
 
 export class ParticleFactory {
   /**
@@ -10,20 +10,16 @@ export class ParticleFactory {
     const particles: Particle[] = [];
 
     for (let i = 0; i < config.particleCount; i++) {
-      const particle = this.createParticle(centerX, centerY, config);
-      particles.push(particle);
+      particles.push(this.createParticle(centerX, centerY, config));
     }
 
-    return {
-      particles,
-      isComplete: false,
-    };
+    return { particles };
   }
 
   /**
    * Creates a single particle with realistic 3D spherical distribution
    */
-  static createParticle(centerX: number, centerY: number, config: FireworkConfig): Particle {
+  private static createParticle(centerX: number, centerY: number, config: FireworkConfig): Particle {
     // Create 3D spherical distribution for more realistic firework behavior
     // Use spherical coordinates: theta (azimuthal) and phi (polar)
     const theta = Math.random() * Math.PI * 2; // 0 to 2π (full rotation)
@@ -32,8 +28,9 @@ export class ParticleFactory {
     // Calculate velocity components
     const velocity = this.calculateParticleVelocity(theta, phi, config.durationSeconds);
     
-    // Select random color from available options
-    const baseColor = this.selectRandomColor(config.colorOptions);
+    // Select random color from available options. Particles share the palette's color
+    // objects (never mutated), which lets the renderer cache one glow sprite per color.
+    const baseColor = config.colorOptions[MathUtils.randomInt(0, config.colorOptions.length - 1)];
     
     // Calculate max age with jitter to avoid synchronized disappearance
     const maxAgeSeconds = this.calculateMaxAge(config.durationSeconds);
@@ -46,10 +43,9 @@ export class ParticleFactory {
       positionY: centerY,
       velocityX: velocity.x,
       velocityY: velocity.y,
-      gravity: 900, // Will be applied by physics engine
       ageSeconds: 0,
       maxAgeSeconds,
-      baseColor: ColorUtils.cloneColor(baseColor),
+      baseColor,
       alpha: 1.0,
       radiusPx,
       hasTouchedBoundary: false,
@@ -67,7 +63,7 @@ export class ParticleFactory {
     );
     
     // Scale speed with duration to maintain consistent visual coverage
-    const speed = baseSpeed * (durationSeconds / FIREWORK_CONSTANTS.DEFAULT_DURATION_DIVISOR);
+    const speed = baseSpeed * (durationSeconds / FIREWORK_CONSTANTS.DEFAULT_DURATION);
     
     // Add natural speed variation
     const speedVariation = MathUtils.randomFloat(
@@ -85,20 +81,12 @@ export class ParticleFactory {
     
     // Make particles tend to go upward initially (negative Y is up in canvas)
     const upwardBias = MathUtils.randomFloat(
-      FIREWORK_CONSTANTS.UPWARD_BIAS_MAX, 
-      FIREWORK_CONSTANTS.UPWARD_BIAS_MIN
+      FIREWORK_CONSTANTS.UPWARD_BIAS_MIN, 
+      FIREWORK_CONSTANTS.UPWARD_BIAS_MAX
     );
     const velocityY = (sphereY + upwardBias) * finalSpeed;
 
     return { x: velocityX, y: velocityY };
-  }
-
-  /**
-   * Selects a random color from the available options
-   */
-  private static selectRandomColor(colorOptions: readonly Particle['baseColor'][]): Particle['baseColor'] {
-    const randomIndex = Math.floor(Math.random() * colorOptions.length);
-    return colorOptions[randomIndex];
   }
 
   /**

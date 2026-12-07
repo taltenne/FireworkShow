@@ -57,21 +57,15 @@ export class PhysicsEngine {
     // Mark particle as having touched boundary on first contact
     if (boundaryHit && !particle.hasTouchedBoundary) {
       particle.hasTouchedBoundary = true;
-      particle.alpha = Math.min(particle.alpha, 0.7);
+      particle.alpha = Math.min(particle.alpha, PHYSICS_CONSTANTS.BOUNDARY_ALPHA_CAP);
     }
   }
 
   private static updateAlpha(particle: Particle): void {
-    // Natural fade based on age
-    const ageFactor = 1 - (particle.ageSeconds / particle.maxAgeSeconds);
-    let baseAlpha = ageFactor;
-
-    // Apply accelerated fade if particle has touched boundary
-    if (particle.hasTouchedBoundary) {
-      particle.alpha *= PHYSICS_CONSTANTS.BOUNDARY_FADE_MULTIPLIER;
-      baseAlpha = Math.min(baseAlpha, particle.alpha);
-    }
-
-    particle.alpha = baseAlpha;
+    // Natural fade based on age, accelerated once the particle has touched a boundary
+    const ageAlpha = 1 - (particle.ageSeconds / particle.maxAgeSeconds);
+    particle.alpha = particle.hasTouchedBoundary
+      ? Math.min(ageAlpha, particle.alpha * PHYSICS_CONSTANTS.BOUNDARY_FADE_MULTIPLIER)
+      : ageAlpha;
   }
 }

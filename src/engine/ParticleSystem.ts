@@ -1,4 +1,4 @@
-import { Firework, Particle, Bounds } from './ParticleTypes';
+import { Firework, Bounds } from './ParticleTypes';
 import { PhysicsEngine } from './PhysicsEngine';
 import { IRenderer } from './Renderer';
 
@@ -10,23 +10,24 @@ export class ParticleSystem {
   }
 
   update(deltaTime: number, bounds: Bounds): void {
-    // Update all fireworks
+    // Compact in place so no new arrays are allocated per frame
+    let liveFireworks = 0;
     for (const firework of this.fireworks) {
-      if (firework.isComplete) continue;
+      const particles = firework.particles;
+      let liveParticles = 0;
+      for (const particle of particles) {
+        if (PhysicsEngine.updateParticle(particle, deltaTime, bounds)) {
+          particles[liveParticles++] = particle;
+        }
+      }
+      particles.length = liveParticles;
 
-      // Update particles
-      firework.particles = firework.particles.filter(particle => 
-        PhysicsEngine.updateParticle(particle, deltaTime, bounds)
-      );
-
-      // Mark firework as complete if all particles are gone
-      if (firework.particles.length === 0) {
-        firework.isComplete = true;
+      // Drop fireworks whose particles are all gone
+      if (liveParticles > 0) {
+        this.fireworks[liveFireworks++] = firework;
       }
     }
-
-    // Remove completed fireworks
-    this.fireworks = this.fireworks.filter(firework => !firework.isComplete);
+    this.fireworks.length = liveFireworks;
   }
 
   draw(renderer: IRenderer): void {
@@ -35,13 +36,5 @@ export class ParticleSystem {
         renderer.drawParticle(particle);
       }
     }
-  }
-
-  getFireworkCount(): number {
-    return this.fireworks.length;
-  }
-
-  getParticleCount(): number {
-    return this.fireworks.reduce((total, firework) => total + firework.particles.length, 0);
   }
 }

@@ -3,6 +3,7 @@ export const PHYSICS_CONSTANTS = {
   GRAVITY: 900, // px/s^2
   DAMPING: 0.995, // per frame
   BOUNDARY_FADE_MULTIPLIER: 0.94, // per frame after boundary contact
+  BOUNDARY_ALPHA_CAP: 0.7, // alpha ceiling applied on first boundary contact
   MIN_ALPHA: 0.02,
 } as const;
 
@@ -14,12 +15,12 @@ export const FIREWORK_CONSTANTS = {
   PARTICLE_COUNT_MAX: 500,
   RADIUS_MIN: 3,
   RADIUS_MAX: 6,
-  UPWARD_BIAS_MIN: -0.3,
-  UPWARD_BIAS_MAX: -0.7,
+  UPWARD_BIAS_MIN: -0.7,
+  UPWARD_BIAS_MAX: -0.3,
   SPEED_VARIATION_MIN: 0.7,
   SPEED_VARIATION_MAX: 1.3,
   MAX_AGE_JITTER: 0.2, // ±10%
-  DEFAULT_DURATION_DIVISOR: 3.0,
+  DEFAULT_DURATION: 3.0, // seconds; speeds are scaled relative to this
 } as const;
 
 // Celebration mode constants
@@ -35,9 +36,12 @@ export const CELEBRATION_CONSTANTS = {
 // Renderer constants
 export const RENDERER_CONSTANTS = {
   TRAIL_ALPHA: 0.08,
-  GLOW_SPRITE_SIZE: 32,
+  GLOW_SPRITE_SIZE: 64,
   MAX_DELTA_TIME: 1 / 30, // Cap at 30 FPS minimum
 } as const;
+
+// Maximum number of user-selected colors
+export const MAX_SELECTED_COLORS = 10;
 
 // Default color palette
 export const DEFAULT_COLORS = [

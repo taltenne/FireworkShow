@@ -14,13 +14,6 @@ export class MathUtils {
   static randomFloat(min: number, max: number): number {
     return min + Math.random() * (max - min);
   }
-
-  /**
-   * Clamp a value between min and max
-   */
-  static clamp(value: number, min: number, max: number): number {
-    return Math.min(Math.max(value, min), max);
-  }
 }
 
 export class ColorUtils {
@@ -43,13 +36,6 @@ export class ColorUtils {
    */
   static colorsEqual(color1: Rgb, color2: Rgb): boolean {
     return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b;
-  }
-
-  /**
-   * Create a deep copy of a color
-   */
-  static cloneColor(color: Rgb): Rgb {
-    return { r: color.r, g: color.g, b: color.b };
   }
 
   /**

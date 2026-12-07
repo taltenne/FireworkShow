@@ -6,7 +6,7 @@ export interface Rgb {
 
 export interface FireworkConfig {
   durationSeconds: number;
-  colorOptions: Rgb[];
+  colorOptions: readonly Rgb[];
   particleCount: number;
 }
 
@@ -15,7 +15,6 @@ export interface Particle {
   positionY: number;
   velocityX: number;
   velocityY: number;
-  gravity: number;
   ageSeconds: number;
   maxAgeSeconds: number;
   baseColor: Rgb;
@@ -26,7 +25,6 @@ export interface Particle {
 
 export interface Firework {
   particles: Particle[];
-  isComplete: boolean;
 }
 
 export interface Bounds {

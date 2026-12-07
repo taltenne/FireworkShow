@@ -118,10 +118,7 @@ src/
 │   ├── FireworkController.ts # 🎆 Manual fireworks (42 lines)
 │   └── CelebrationController.ts # 🎉 Auto fireworks (87 lines)
 ├── ui/                        # React components
-│   ├── BottomBar.tsx         # 🎛️ Control interface
-│   ├── ColorPicker.tsx       # 🎨 Color selection
-│   ├── DurationSlider.tsx    # ⏱️ Duration control
-│   └── CelebrationToggle.tsx # 🎉 Celebration mode
+│   └── BottomBar.tsx         # 🎛️ Control interface
 ├── styles/                    # CSS styling
 └── App.tsx                   # Main application component
 ```
@@ -129,7 +126,7 @@ src/
 ### Technical Highlights
 
 - **3D Physics Simulation**: Spherical coordinate system for realistic particle distribution
-- **Optimized Rendering**: Canvas 2D with gradient-based particle effects and color utilities
+- **Optimized Rendering**: Canvas 2D with pre-rendered per-color glow sprites
 - **Real-time Performance**: Efficient particle system with automatic cleanup
 - **Responsive Design**: Adaptive canvas sizing with device pixel ratio support
 - **Modular Design**: Easy to test, maintain, and extend

@@ -1,7 +1,7 @@
 import { ParticleSystem } from './ParticleSystem';
 import { FireworkConfig, AppState } from './ParticleTypes';
 import { ParticleFactory } from './ParticleFactory';
-import { CELEBRATION_CONSTANTS, EXTENDED_COLORS } from './constants';
+import { CELEBRATION_CONSTANTS, EXTENDED_COLORS, FIREWORK_CONSTANTS } from './constants';
 import { MathUtils, ColorUtils } from './utils';
 
 export class CelebrationController {
@@ -17,13 +17,12 @@ export class CelebrationController {
   }
 
   updateState(appState: AppState): void {
-    const wasEnabled = this.appState.celebrationEnabled;
     this.appState = appState;
 
-    // Handle toggling celebration mode
-    if (appState.celebrationEnabled && !wasEnabled) {
+    // Both are no-ops when already in the requested state
+    if (appState.celebrationEnabled) {
       this.startCelebration();
-    } else if (!appState.celebrationEnabled && wasEnabled) {
+    } else {
       this.stopCelebration();
     }
   }
@@ -48,7 +47,10 @@ export class CelebrationController {
           CELEBRATION_CONSTANTS.DURATION_MAX
         ),
         colorOptions: this.getRandomColors(),
-        particleCount: MathUtils.randomInt(200, 500),
+        particleCount: MathUtils.randomInt(
+          FIREWORK_CONSTANTS.PARTICLE_COUNT_MIN,
+          FIREWORK_CONSTANTS.PARTICLE_COUNT_MAX
+        ),
       };
 
       const firework = ParticleFactory.createFirework(x, y, config);

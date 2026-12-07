@@ -1,12 +1,13 @@
 import { IRenderer } from './Renderer';
-import { Particle, Bounds } from './ParticleTypes';
+import { Particle, Bounds, Rgb } from './ParticleTypes';
 import { RENDERER_CONSTANTS } from './constants';
 import { ColorUtils } from './utils';
 
 export class Canvas2DRenderer implements IRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
-  private glowSprite: HTMLCanvasElement;
+  // One pre-rendered glow per color object; particles share palette color objects
+  private glowSprites = new WeakMap<Rgb, HTMLCanvasElement>();
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -15,11 +16,19 @@ export class Canvas2DRenderer implements IRenderer {
       throw new Error('Failed to get 2D rendering context');
     }
     this.ctx = context;
-    this.glowSprite = this.createGlowSprite();
     this.handleResize();
   }
 
-  private createGlowSprite(): HTMLCanvasElement {
+  private getGlowSprite(color: Rgb): HTMLCanvasElement {
+    let sprite = this.glowSprites.get(color);
+    if (!sprite) {
+      sprite = this.createGlowSprite(color);
+      this.glowSprites.set(color, sprite);
+    }
+    return sprite;
+  }
+
+  private createGlowSprite(color: Rgb): HTMLCanvasElement {
     const size = RENDERER_CONSTANTS.GLOW_SPRITE_SIZE;
     const sprite = document.createElement('canvas');
     sprite.width = size;
@@ -28,10 +37,10 @@ export class Canvas2DRenderer implements IRenderer {
 
     const center = size / 2;
     const gradient = spriteCtx.createRadialGradient(center, center, 0, center, center, center);
-    gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    gradient.addColorStop(0.3, 'rgba(255, 255, 255, 0.8)');
-    gradient.addColorStop(0.7, 'rgba(255, 255, 255, 0.3)');
-    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    gradient.addColorStop(0, ColorUtils.rgbToRgbaString(color, 1));
+    gradient.addColorStop(0.3, ColorUtils.rgbToRgbaString(color, 0.8));
+    gradient.addColorStop(0.7, ColorUtils.rgbToRgbaString(color, 0.3));
+    gradient.addColorStop(1, ColorUtils.rgbToRgbaString(color, 0));
 
     spriteCtx.fillStyle = gradient;
     spriteCtx.fillRect(0, 0, size, size);
@@ -51,11 +60,6 @@ export class Canvas2DRenderer implements IRenderer {
     this.ctx.scale(dpr, dpr);
   }
 
-  resize(width: number, height: number): void {
-    this.canvas.width = width;
-    this.canvas.height = height;
-  }
-
   beginFrame(): void {
     // Create trail effect by overlaying a semi-transparent black rectangle
     this.ctx.globalCompositeOperation = 'source-over';
@@ -68,28 +72,14 @@ export class Canvas2DRenderer implements IRenderer {
 
   drawParticle(particle: Particle): void {
     const { positionX, positionY, baseColor, alpha, radiusPx } = particle;
-    
-    // Set global alpha
+    const glowRadius = radiusPx * 2;
+
     this.ctx.globalAlpha = alpha;
-    
-    // Create a radial gradient for the glow effect with the particle's color
-    const gradient = this.ctx.createRadialGradient(
-      positionX, positionY, 0,
-      positionX, positionY, radiusPx * 2
+    this.ctx.drawImage(
+      this.getGlowSprite(baseColor),
+      positionX - glowRadius, positionY - glowRadius,
+      glowRadius * 2, glowRadius * 2
     );
-    
-    const colorStr = ColorUtils.rgbToString(baseColor);
-    gradient.addColorStop(0, colorStr);
-    gradient.addColorStop(0.3, ColorUtils.rgbToRgbaString(baseColor, 0.8));
-    gradient.addColorStop(0.7, ColorUtils.rgbToRgbaString(baseColor, 0.3));
-    gradient.addColorStop(1, ColorUtils.rgbToRgbaString(baseColor, 0));
-    
-    this.ctx.fillStyle = gradient;
-    
-    // Draw the particle as a filled circle with glow
-    this.ctx.beginPath();
-    this.ctx.arc(positionX, positionY, radiusPx * 2, 0, Math.PI * 2);
-    this.ctx.fill();
   }
 
   endFrame(): void {

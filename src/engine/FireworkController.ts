@@ -37,6 +37,6 @@ export class FireworkController {
   private getEffectiveColors() {
     return this.appState.selectedColors.length > 0 
       ? this.appState.selectedColors 
-      : [...DEFAULT_COLORS];
+      : DEFAULT_COLORS;
   }
 }

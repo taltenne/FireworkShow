@@ -6,21 +6,18 @@ import { FireworkController } from './engine/FireworkController';
 import { CelebrationController } from './engine/CelebrationController';
 import { TimeLoop } from './engine/TimeLoop';
 import { AppState, Rgb } from './engine/ParticleTypes';
-import { DEFAULT_COLORS } from './engine/constants';
+import { DEFAULT_COLORS, FIREWORK_CONSTANTS } from './engine/constants';
 
 const App: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [appState, setAppState] = useState<AppState>({
-    duration: 3.0,
+    duration: FIREWORK_CONSTANTS.DEFAULT_DURATION,
     selectedColors: [...DEFAULT_COLORS],
     celebrationEnabled: false,
   });
 
-  const rendererRef = useRef<Canvas2DRenderer | null>(null);
-  const particleSystemRef = useRef<ParticleSystem | null>(null);
   const fireworkControllerRef = useRef<FireworkController | null>(null);
   const celebrationControllerRef = useRef<CelebrationController | null>(null);
-  const timeLoopRef = useRef<TimeLoop | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,8 +30,6 @@ const App: React.FC = () => {
     const celebrationController = new CelebrationController(particleSystem, appState);
     
     // Store references
-    rendererRef.current = renderer;
-    particleSystemRef.current = particleSystem;
     fireworkControllerRef.current = fireworkController;
     celebrationControllerRef.current = celebrationController;
 
@@ -48,7 +43,6 @@ const App: React.FC = () => {
       renderer.endFrame();
     });
 
-    timeLoopRef.current = timeLoop;
     timeLoop.start();
 
     // Handle window resize
@@ -69,21 +63,16 @@ const App: React.FC = () => {
 
   // Update controllers when app state changes
   useEffect(() => {
-    if (fireworkControllerRef.current) {
-      fireworkControllerRef.current.updateState(appState);
-    }
-    if (celebrationControllerRef.current) {
-      celebrationControllerRef.current.updateState(appState);
-    }
+    fireworkControllerRef.current?.updateState(appState);
+    celebrationControllerRef.current?.updateState(appState);
   }, [appState]);
 
   const handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
     if (appState.celebrationEnabled) return;
 
-    const canvas = canvasRef.current;
-    if (!canvas || !fireworkControllerRef.current) return;
+    if (!fireworkControllerRef.current) return;
 
-    const rect = canvas.getBoundingClientRect();
+    const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
 
